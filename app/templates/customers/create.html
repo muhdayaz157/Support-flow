@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}SupportFlow — New Customer{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a href="{{ url_for('customers.list_customers') }}">← Customers</a></p>
+<h1 class="text-2xl font-semibold mb-4">Create customer</h1>
+<div class="card p-6 max-w-xl">
+<form method="post" action="{{ url_for('customers.create_customer') }}" class="space-y-4">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div><label class="block text-sm font-medium mb-1" for="name">Name *</label><input id="name" name="name" required class="input" placeholder="Full name"></div>
+  <div><label class="block text-sm font-medium mb-1" for="email">Email *</label><input id="email" name="email" type="email" required class="input" placeholder="name@company.com"></div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div><label class="block text-sm font-medium mb-1" for="phone">Phone</label><input id="phone" name="phone" class="input"></div>
+    <div><label class="block text-sm font-medium mb-1" for="company">Company</label><input id="company" name="company" class="input"></div>
+  </div>
+  <div class="flex gap-2 pt-2"><button class="btn-primary" type="submit">Create Customer</button><a class="btn-secondary" href="{{ url_for('customers.list_customers') }}">Cancel</a></div>
+</form>
+</div>
+{% endblock %}

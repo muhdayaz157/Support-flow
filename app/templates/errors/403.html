@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}SupportFlow — Access Forbidden{% endblock %}
+{% block content %}
+<div class="card p-10 text-center max-w-lg mx-auto mt-10">
+  <div class="text-5xl font-bold mb-2" style="color:var(--text)">403</div>
+  <h1 class="text-xl font-semibold mb-2">Access forbidden</h1>
+  <p class="text-sm mb-4">Your role doesn’t have permission for this page. If you think this is a mistake, contact an administrator.</p>
+  <a class="btn-primary" href="{{ url_for('dashboard.home') }}">Back to dashboard</a>
+</div>
+{% endblock %}

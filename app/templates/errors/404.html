@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}SupportFlow — Page Not Found{% endblock %}
+{% block content %}
+<div class="card p-10 text-center max-w-lg mx-auto mt-10">
+  <div class="text-5xl font-bold mb-2" style="color:var(--text)">404</div>
+  <h1 class="text-xl font-semibold mb-2">Page not found</h1>
+  <p class="text-sm mb-4">The page you’re looking for doesn’t exist or may have moved.</p>
+  <a class="btn-primary" href="{{ url_for('dashboard.home') if current_user.is_authenticated else url_for('auth.login') }}">Back to dashboard</a>
+</div>
+{% endblock %}

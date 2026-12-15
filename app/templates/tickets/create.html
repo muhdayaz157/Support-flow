@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}SupportFlow — Create Ticket{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a href="{{ url_for('dashboard.home') }}">← Dashboard</a></p>
+<h1 class="text-2xl font-semibold mb-4">Create ticket</h1>
+<div class="card p-6 max-w-2xl">
+<form method="post" action="{{ url_for('tickets.create') }}" class="space-y-4">
+  {{ form.hidden_tag() }}
+  <div>
+    <label for="subject" class="block text-sm font-medium mb-1">Subject <span class="text-[#EF4444]">*</span></label>
+    {{ form.subject(class="input", id="subject", placeholder="Brief summary of the issue") }}
+    {% for e in form.subject.errors %}<p class="text-[#EF4444] text-sm mt-1">{{ e }}</p>{% endfor %}
+  </div>
+  <div>
+    <label for="description" class="block text-sm font-medium mb-1">Description <span class="text-[#EF4444]">*</span></label>
+    {{ form.description(class="input", id="description", rows=5, placeholder="What happened? Steps to reproduce, impact, links…") }}
+    {% for e in form.description.errors %}<p class="text-[#EF4444] text-sm mt-1">{{ e }}</p>{% endfor %}
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div>
+      <label for="priority" class="block text-sm font-medium mb-1">Priority</label>
+      {{ form.priority(class="input", id="priority") }}
+    </div>
+    <div>
+      <label for="customer_id" class="block text-sm font-medium mb-1">Customer</label>
+      {{ form.customer_id(class="input", id="customer_id") }}
+    </div>
+    <div>
+      <label for="assignee" class="block text-sm font-medium mb-1">Assignee</label>
+      {{ form.assignee(class="input", id="assignee") }}
+    </div>
+  </div>
+  <details class="p-3 rounded" style="border:1px dashed var(--border)">
+    <summary class="text-sm cursor-pointer">Or create a new customer inline</summary>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+      <div><label class="block text-xs font-medium mb-1">New customer name</label>{{ form.new_customer_name(class="input") }}</div>
+      <div><label class="block text-xs font-medium mb-1">New customer email</label>{{ form.new_customer_email(class="input") }}</div>
+    </div>
+  </details>
+  <div class="flex gap-2 pt-2">
+    {{ form.submit(class="btn-primary") }}
+    <a href="{{ url_for('dashboard.home') }}" class="btn-secondary">Cancel</a>
+  </div>
+</form>
+</div>
+{% endblock %}

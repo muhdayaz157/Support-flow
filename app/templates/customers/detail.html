@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }} — SupportFlow{% endblock %}
+{% block content %}
+<p class="text-sm mb-2"><a href="{{ url_for('customers.list_customers') }}">← Customers</a> / {{ customer.name }}</p>
+<h1 class="text-2xl font-semibold">{{ customer.name }}</h1>
+<p class="text-sm mb-6">{{ customer.company or '' }} · <a href="mailto:{{ customer.email }}">{{ customer.email }}</a>{% if customer.phone %} · {{ customer.phone }}{% endif %}</p>
+
+<div class="grid grid-cols-3 gap-4 mb-6 max-w-lg">
+  <div class="card p-4 text-center"><div class="text-2xl font-bold" style="color:var(--text)">{{ counts.total }}</div><div class="text-xs mt-1">Total tickets</div></div>
+  <div class="card p-4 text-center"><div class="text-2xl font-bold text-[#F59E0B]">{{ counts.open }}</div><div class="text-xs mt-1">Open</div></div>
+  <div class="card p-4 text-center"><div class="text-2xl font-bold text-[#22C55E]">{{ counts.resolved }}</div><div class="text-xs mt-1">Resolved</div></div>
+</div>
+
+<h2 class="font-semibold mb-3">Recent tickets</h2>
+<div class="card overflow-hidden">
+<div class="overflow-x-auto">
+<table class="min-w-full text-sm">
+  <thead><tr class="text-left text-xs uppercase tracking-wide" style="border-bottom:1px solid var(--border)">
+    <th class="p-3">#</th><th class="p-3">Subject</th><th class="p-3">Priority</th><th class="p-3">Status</th><th class="p-3">Assignee</th><th class="p-3">Created</th>
+  </tr></thead>
+  <tbody>
+  {% for t in tickets %}
+    <tr style="border-bottom:1px solid var(--border)">
+      <td class="p-3 font-medium">{{ t.id }}</td>
+      <td class="p-3"><a href="{{ url_for('tickets.detail', ticket_id=t.id) }}">{{ t.subject }}</a></td>
+      <td class="p-3"><span class="badge b-{{ t.priority }}">{{ t.priority|title }}</span></td>
+      <td class="p-3"><span class="badge s-{{ t.status }}">{{ t.status.replace('_',' ')|title }}</span></td>
+      <td class="p-3">{{ t.assignee.display_name if t.assignee else 'Unassigned' }}</td>
+      <td class="p-3 text-xs">{{ t.created_at.strftime('%b %d, %Y') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="p-10 text-center">No tickets for this customer yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+</div>
+{% endblock %}

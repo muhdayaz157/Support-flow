@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}SupportFlow — Something Went Wrong{% endblock %}
+{% block content %}
+<div class="card p-10 text-center max-w-lg mx-auto mt-10">
+  <div class="text-5xl font-bold mb-2" style="color:var(--text)">500</div>
+  <h1 class="text-xl font-semibold mb-2">Something went wrong</h1>
+  <p class="text-sm mb-4">An unexpected error occurred. Please try again, or contact support if the problem persists.</p>
+  <a class="btn-primary" href="{{ url_for('dashboard.home') }}">Back to dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}SupportFlow — Profile &amp; Settings{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold mb-1">Profile &amp; Settings</h1>
+<p class="text-sm mb-6">{{ current_user.email }} · {{ current_user.get_role_display() }} · Member since {{ current_user.registered_at.strftime('%B %d, %Y') }}</p>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 max-w-4xl">
+  <div class="card p-6">
+    <h2 class="font-semibold mb-4">Profile details</h2>
+    <form method="post" action="{{ url_for('auth.profile') }}" class="space-y-4">
+      {{ profile_form.hidden_tag() }}
+      <div><label class="block text-sm font-medium mb-1" for="display_name">Display name</label>{{ profile_form.display_name(class="input", id="display_name") }}{% for e in profile_form.display_name.errors %}<p class="text-[#EF4444] text-sm mt-1">{{ e }}</p>{% endfor %}</div>
+      <div><label class="block text-sm font-medium mb-1" for="company">Company</label>{{ profile_form.company(class="input", id="company") }}</div>
+      <div><label class="block text-sm font-medium mb-1" for="phone">Phone</label>{{ profile_form.phone(class="input", id="phone") }}</div>
+      {{ profile_form.submit(class="btn-primary") }}
+    </form>
+  </div>
+  <div class="card p-6">
+    <h2 class="font-semibold mb-4">Change password</h2>
+    <form method="post" action="{{ url_for('auth.profile') }}" class="space-y-4">
+      {{ password_form.hidden_tag() }}
+      <div><label class="block text-sm font-medium mb-1">Current password</label>{{ password_form.current_password(class="input") }}</div>
+      <div><label class="block text-sm font-medium mb-1">New password</label>{{ password_form.new_password(class="input") }}{% for e in password_form.new_password.errors %}<p class="text-[#EF4444] text-sm mt-1">{{ e }}</p>{% endfor %}</div>
+      <div><label class="block text-sm font-medium mb-1">Confirm new password</label>{{ password_form.confirm_password(class="input") }}{% for e in password_form.confirm_password.errors %}<p class="text-[#EF4444] text-sm mt-1">{{ e }}</p>{% endfor %}</div>
+      {{ password_form.submit(class="btn-primary") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

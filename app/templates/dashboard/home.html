@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}SupportFlow — Dashboard{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-semibold">Dashboard</h1>
+    <p class="text-sm">Ticket volume at a glance. Use the filters to narrow the list.</p>
+  </div>
+  <a href="{{ url_for('tickets.create') }}" class="btn-primary">+ New Ticket</a>
+</div>
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+  <div class="card p-4"><div class="text-3xl font-bold" style="color:var(--text)">{{ stats.total }}</div><div class="text-sm mt-1">Total tickets</div></div>
+  <div class="card p-4"><div class="text-3xl font-bold text-[#6366F1]">{{ stats.new_count }}</div><div class="text-sm mt-1">New</div></div>
+  <div class="card p-4"><div class="text-3xl font-bold text-[#3B82F6]">{{ stats.open_count }}</div><div class="text-sm mt-1">Open / in progress</div></div>
+  <div class="card p-4"><div class="text-3xl font-bold text-[#EF4444]">{{ stats.high_priority }}</div><div class="text-sm mt-1">High priority</div></div>
+</div>
+
+<div class="card p-4 mb-6">
+  <form method="get" action="{{ url_for('dashboard.home') }}" class="grid grid-cols-2 md:grid-cols-5 gap-3">
+    <div><label class="block text-xs font-medium mb-1" for="f-status">Status</label>
+      <select id="f-status" name="status" class="input"><option value="">All</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if selected_status==s %}selected{% endif %}>{{ s.replace('_',' ')|title }}</option>{% endfor %}</select></div>
+    <div><label class="block text-xs font-medium mb-1" for="f-priority">Priority</label>
+      <select id="f-priority" name="priority" class="input"><option value="">All</option>
+      {% for p in priorities %}<option value="{{ p }}" {% if selected_priority==p %}selected{% endif %}>{{ p|title }}</option>{% endfor %}</select></div>
+    <div><label class="block text-xs font-medium mb-1" for="f-assignee">Assignee</label>
+      <select id="f-assignee" name="assignee" class="input"><option value="">Anyone</option>
+      {% for a in agents %}<option value="{{ a.id }}" {% if selected_assignee==a.id|string %}selected{% endif %}>{{ a.display_name }}</option>{% endfor %}</select></div>
+    <div><label class="block text-xs font-medium mb-1" for="f-customer">Customer</label>
+      <select id="f-customer" name="customer" class="input"><option value="">All</option>
+      {% for c in customers %}<option value="{{ c.id }}" {% if selected_customer==c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="flex items-end gap-2">
+      <button class="btn-primary" type="submit">Filter</button>
+      <a class="btn-secondary" href="{{ url_for('dashboard.home') }}">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card overflow-hidden">
+  <div class="overflow-x-auto">
+  <table class="min-w-full text-sm">
+    <thead><tr class="text-left text-xs uppercase tracking-wide" style="border-bottom:1px solid var(--border)">
+      <th class="p-3">#</th><th class="p-3">Subject</th><th class="p-3">Customer</th><th class="p-3">Priority</th><th class="p-3">Status</th><th class="p-3">Assignee</th><th class="p-3">Created</th><th class="p-3">Actions</th>
+    </tr></thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr style="border-bottom:1px solid var(--border)">
+        <td class="p-3 font-medium">{{ t.id }}</td>
+        <td class="p-3"><a href="{{ url_for('tickets.detail', ticket_id=t.id) }}">{{ t.subject }}</a></td>
+        <td class="p-3">{{ t.customer.name if t.customer else '—' }}</td>
+        <td class="p-3"><span class="badge b-{{ t.priority }}">{{ t.priority|title }}</span></td>
+        <td class="p-3"><span class="badge s-{{ t.status }}">{{ t.status.replace('_',' ')|title }}</span></td>
+        <td class="p-3">{{ t.assignee.display_name if t.assignee else 'Unassigned' }}</td>
+        <td class="p-3 text-xs whitespace-nowrap">{{ t.created_at.strftime('%b %d, %H:%M') }}</td>
+        <td class="p-3 whitespace-nowrap"><a href="{{ url_for('tickets.detail', ticket_id=t.id) }}">View</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="p-10 text-center">No tickets match. <a href="{{ url_for('tickets.create') }}">Create the first ticket →</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-4 flex justify-center gap-2 text-sm">
+  {% if pagination.has_prev %}<a class="btn-secondary" href="{{ url_for('dashboard.home', page=pagination.prev_num, status=selected_status, priority=selected_priority, assignee=selected_assignee, customer=selected_customer, search=search) }}">← Prev</a>{% endif %}
+  <span class="py-2">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a class="btn-secondary" href="{{ url_for('dashboard.home', page=pagination.next_num, status=selected_status, priority=selected_priority, assignee=selected_assignee, customer=selected_customer, search=search) }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

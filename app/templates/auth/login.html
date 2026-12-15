@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}SupportFlow — Log In{% endblock %}
+{% block auth_content %}
+<div class="card p-6">
+  <h1 class="text-xl font-semibold mb-1">Log in</h1>
+  <p class="text-sm mb-4">Welcome back to your support workspace.</p>
+  <form method="post" action="{{ url_for('auth.login', next=request.args.get('next','')) if request.args.get('next') else url_for('auth.login') }}" class="space-y-4">
+    {{ form.hidden_tag() }}
+    <div>
+      <label for="email" class="block text-sm font-medium mb-1">Email address</label>
+      {{ form.email(class="input", id="email", autocomplete="email", placeholder="you@example.com") }}
+      {% for e in form.email.errors %}<p class="text-[#EF4444] text-sm mt-1">{{ e }}</p>{% endfor %}
+    </div>
+    <div>
+      <label for="password" class="block text-sm font-medium mb-1">Password</label>
+      {{ form.password(class="input", id="password", autocomplete="current-password", placeholder="••••••••") }}
+      {% for e in form.password.errors %}<p class="text-[#EF4444] text-sm mt-1">{{ e }}</p>{% endfor %}
+    </div>
+    <label class="flex items-center gap-2 text-sm">{{ form.remember() }} Remember me</label>
+    {{ form.submit(class="btn-primary w-full") }}
+  </form>
+  <p class="text-sm text-center mt-4">No account yet? <a href="{{ url_for('auth.register') }}">Create one</a></p>
+  <div class="text-xs mt-4 p-3 rounded" style="border:1px dashed var(--border)">
+    Demo accounts (create via Register, then set role in DB — or use <span class="font-mono">python seed.py</span>):<br>
+    admin@supportflow.local / admin1234 · agent@supportflow.local / agent1234 · customer@supportflow.local / customer1234
+  </div>
+</div>
+{% endblock %}
