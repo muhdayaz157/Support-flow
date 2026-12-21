@@ -27,9 +27,11 @@ python run.py               # http://127.0.0.1:5000
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | `admin@supportflow.local` | `admin1234` |
-| Agent | `agent@supportflow.local` | `agent1234` |
-| Customer | `customer@supportflow.local` | `customer1234` |
+| Admin | `admin@example.com` | `admin1234` |
+| Agent | `agent@example.com` | `agent1234` |
+| Customer | `customer@example.com` | `customer1234` |
+
+> Note: use `@example.com` (not `@supportflow.local`) — WTForms' email validator rejects `.local` domains, which would make login fail.
 
 > Change these before any real deployment.
 

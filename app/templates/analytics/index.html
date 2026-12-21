@@ -9,9 +9,11 @@
     <h2 class="font-semibold mb-3">Tickets created per day</h2>
     <div class="flex items-end gap-1 h-36" role="img" aria-label="Bar chart of tickets per day">
       {% set maxv = volumes|max if volumes else 1 %}
-      {% for d, v in days|zip(volumes) %}
+      {% for i in range(volumes|length) %}
+      {% set v = volumes[i] %}
+      {% set d = days[i] if i < days|length else '' %}
       <div class="flex-1 flex flex-col items-center justify-end h-full" title="{{ d }}: {{ v }}">
-        <div style="height:{{ (v/maxv*100) if maxv else 0 }}%;min-height:2px;background:var(--primary);width:100%;border-radius:2px 2px 0 0"></div>
+        <div class="bar-anim" style="height:{{ (v/maxv*100) if maxv else 0 }}%;min-height:2px;background:var(--primary);width:100%;border-radius:2px 2px 0 0"></div>
       </div>
       {% endfor %}
     </div>
@@ -38,7 +40,7 @@
     <thead><tr class="text-left text-xs uppercase tracking-wide" style="border-bottom:1px solid var(--border)"><th class="p-3">Agent</th><th class="p-3">Assigned</th><th class="p-3">Resolved / closed</th></tr></thead>
     <tbody>
     {% for w in workload %}
-      <tr style="border-bottom:1px solid var(--border)"><td class="p-3">{{ w.name }}</td><td class="p-3">{{ w.total }}</td><td class="p-3">{{ w.done }}</td></tr>
+      <tr class="row-anim" style="border-bottom:1px solid var(--border)"><td class="p-3">{{ w.name }}</td><td class="p-3">{{ w.total }}</td><td class="p-3">{{ w.done }}</td></tr>
     {% else %}
       <tr><td colspan="3" class="p-8 text-center">No agents yet.</td></tr>
     {% endfor %}

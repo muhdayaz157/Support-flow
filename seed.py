@@ -16,10 +16,10 @@ with app.app_context():
             db.session.flush()
         return u
 
-    admin = get_or_create_user('admin@supportflow.local', 'Ada Admin', 'admin', 'admin1234')
-    agent = get_or_create_user('agent@supportflow.local', 'Andy Agent', 'agent', 'agent1234')
-    agent2 = get_or_create_user('agent2@supportflow.local', 'Bea Agent', 'agent', 'agent1234')
-    cust_user = get_or_create_user('customer@supportflow.local', 'Casey Customer', 'customer', 'customer1234')
+    admin = get_or_create_user('admin@example.com', 'Ada Admin', 'admin', 'admin1234')
+    agent = get_or_create_user('agent@example.com', 'Andy Agent', 'agent', 'agent1234')
+    agent2 = get_or_create_user('agent2@example.com', 'Bea Agent', 'agent', 'agent1234')
+    cust_user = get_or_create_user('customer@example.com', 'Casey Customer', 'customer', 'customer1234')
 
     def get_customer(email, name, company, created_by):
         c = Customer.query.filter_by(email=email).first()
@@ -74,6 +74,6 @@ with app.app_context():
 
     db.session.commit()
     print('Seed complete.')
-    print('  admin@supportflow.local / admin1234')
-    print('  agent@supportflow.local / agent1234')
-    print('  customer@supportflow.local / customer1234')
+    print('  admin@example.com / admin1234')
+    print('  agent@example.com / agent1234')
+    print('  customer@example.com / customer1234')
