@@ -46,9 +46,8 @@ def home():
     agents = User.query.filter(User.role.in_(['agent', 'admin'])).order_by(User.display_name).all()
 
     return render_template(
-        'dashboard/home.html',
+        'dashboard/home_hallmark.html',
         tickets=pagination.items, pagination=pagination, stats=stats,
-        status_counts=status_counts, priority_counts=priority_counts,
         statuses=STATUSES, priorities=('low', 'medium', 'high'),
         customers=customers, agents=agents,
         selected_status=request.args.get('status', ''),

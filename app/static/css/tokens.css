@@ -1,0 +1,185 @@
+/* Hallmark · shape: Dashboard · genre: modern-minimal · theme: custom · job: try · idea: "Open a ticket from a dense, sortable table; stats and filters exist only to accelerate that click." · vibe: "Fast triage, zero friction, clear priorities."
+ * paper: oklch(0.135 0.012 235) · accent: oklch(0.53 0.24 273) · display: "Geist" · body: "DM Sans" · hero: "Stats row + ticket table — the table is the hero" · nav: edge-aligned, wordmark + actions · footer: mast, wordmark over links · imagery: none (product shown live in table) · signature: the ticket row that opens in one click
+ * axes: dark/grotesk-sans/indigo · posture: utilitarian · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: V, token count high → consolidated to 32 tokens */
+
+:root {
+  /* ---- Paper (dark utilitarian ground) ---- */
+  --paper: oklch(0.135 0.012 235);
+  --paper-2: oklch(0.17 0.014 235);
+  --paper-3: oklch(0.21 0.016 235);
+  --paper-hover: oklch(0.15 0.012 235);
+
+  /* ---- Ink (text hierarchy) ---- */
+  --ink: oklch(0.98 0.002 235);
+  --ink-2: oklch(0.88 0.004 235);
+  --ink-3: oklch(0.68 0.006 235);
+  --ink-disabled: oklch(0.45 0.006 235);
+
+  /* ---- Accent (indigo anchor) ---- */
+  --accent: oklch(0.53 0.24 273);      /* #6366F1 — anchor */
+  --accent-hi: oklch(0.62 0.26 273);   /* #818CF6 — hover */
+  --accent-active: oklch(0.48 0.26 273); /* #4F46E5 — primary buttons */
+  --accent-ink: oklch(0.98 0.002 273);  /* white on indigo */
+  --accent-muted: oklch(0.35 0.12 273); /* subtle indigo for borders */
+  --focus: oklch(0.65 0.22 273);       /* focus ring */
+
+  /* ---- Semantic (status/priority) ---- */
+  --success: oklch(0.58 0.18 145);      /* #22C55E */
+  --success-ink: oklch(0.98 0.002 145);
+  --warning: oklch(0.72 0.18 80);       /* #F59E0B */
+  --warning-ink: oklch(0.18 0.02 80);
+  --danger: oklch(0.58 0.22 27);        /* #EF4444 */
+  --danger-ink: oklch(0.98 0.002 27);
+  --urgent: oklch(0.55 0.22 273);       /* indigo for high priority */
+
+  /* ---- Rules / borders ---- */
+  --rule: oklch(0.27 0.014 235);
+  --rule-2: oklch(0.34 0.016 235);
+  --rule-accent: oklch(0.45 0.14 273);
+
+  /* ---- Slots / overlays ---- */
+  --slot: oklch(0.18 0.014 235);
+  --overlay: oklch(0 0 0 / 0.5);
+
+  /* ---- Typography ---- */
+  --font-display: "Geist", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --text-xs: 0.6875rem;   /* 11px */
+  --text-sm: 0.75rem;     /* 12px */
+  --text-base: 0.8125rem; /* 13px */
+  --text-md: 0.875rem;    /* 14px */
+  --text-lg: 1rem;        /* 16px */
+  --text-xl: 1.125rem;    /* 18px */
+  --text-2xl: 1.375rem;   /* 22px */
+  --text-3xl: 1.75rem;    /* 28px */
+
+  --display-weight: 400;
+  --text-weight: 400;
+  --text-medium: 500;
+  --text-semibold: 600;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.015em;
+
+  --leading-tight: 1.1;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  /* ---- Spacing scale (4px base) ---- */
+  --space-1: 0.25rem;   /* 4px */
+  --space-2: 0.5rem;    /* 8px */
+  --space-3: 0.75rem;   /* 12px */
+  --space-4: 1rem;      /* 16px */
+  --space-5: 1.25rem;   /* 20px */
+  --space-6: 1.5rem;    /* 24px */
+  --space-8: 2rem;      /* 32px */
+  --space-10: 2.5rem;   /* 40px */
+  --space-12: 3rem;     /* 48px */
+  --space-16: 4rem;     /* 64px */
+
+  /* ---- Layout ---- */
+  --container-max: 1440px;
+  --container-gutter: 1.5rem;
+  --sidebar-width: 260px;
+  --sidebar-collapsed: 64px;
+  --header-height: 56px;
+  --row-height: 40px;
+  --row-height-dense: 36px;
+
+  /* ---- Radius ---- */
+  --radius-card: 6px;
+  --radius-pill: 999px;
+  --radius-input: 6px;
+
+  /* ---- Shadows (utilitarian — minimal, no glow) ---- */
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.15);
+  --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.25);
+  --shadow-dropdown: 0 8px 24px rgba(0,0,0,0.35);
+  --shadow-focus: 0 0 0 2px var(--accent);
+
+  /* ---- Transitions (never 'all', only opacity/transform/color) ---- */
+  --dur-fast: 120ms;
+  --dur-normal: 200ms;
+  --dur-slow: 300ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---- Z-index ---- */
+  --z-dropdown: 100;
+  --z-sticky: 50;
+  --z-sidebar: 40;
+  --z-overlay: 30;
+  --z-toast: 200;
+
+  /* ---- Light mode (opt-in via data-theme="light") ---- */
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="light"] {
+      --paper: oklch(0.98 0.002 235);
+      --paper-2: oklch(0.94 0.004 235);
+      --paper-3: oklch(0.9 0.006 235);
+      --paper-hover: oklch(0.92 0.004 235);
+
+      --ink: oklch(0.13 0.008 235);
+      --ink-2: oklch(0.35 0.012 235);
+      --ink-3: oklch(0.52 0.014 235);
+      --ink-disabled: oklch(0.6 0.012 235);
+
+      --accent: oklch(0.48 0.24 273);
+      --accent-hi: oklch(0.56 0.26 273);
+      --accent-active: oklch(0.42 0.24 273);
+      --accent-ink: oklch(0.98 0.002 273);
+      --accent-muted: oklch(0.88 0.08 273);
+      --focus: oklch(0.5 0.22 273);
+
+      --success: oklch(0.52 0.16 145);
+      --success-ink: oklch(0.98 0.002 145);
+      --warning: oklch(0.65 0.18 80);
+      --warning-ink: oklch(0.2 0.02 80);
+      --danger: oklch(0.52 0.2 27);
+      --danger-ink: oklch(0.98 0.002 27);
+
+      --rule: oklch(0.88 0.006 235);
+      --rule-2: oklch(0.82 0.008 235);
+      --rule-accent: oklch(0.7 0.1 273);
+
+      --slot: oklch(0.96 0.004 235);
+      --overlay: oklch(0 0 0 / 0.4);
+
+      --shadow-card: 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.1);
+      --shadow-dropdown: 0 8px 24px rgba(0,0,0,0.12);
+      --shadow-focus: 0 0 0 2px var(--accent);
+    }
+  }
+}
+
+/* Font faces — free, no licence needed */
+@font-face {
+  font-family: "Geist";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/geist@5.0.12/files/geist-latin-400.woff2") format("woff2");
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "Geist";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/geist@5.0.12/files/geist-latin-600.woff2") format("woff2");
+  font-weight: 600; font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5.0.14/files/dm-sans-latin-400.woff2") format("woff2");
+  font-weight: 400; font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/dm-sans@5.0.14/files/dm-sans-latin-500.woff2") format("woff2");
+  font-weight: 500; font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("https://cdn.jsdelivr.net/npm/@fontsource/geist-mono@5.0.14/files/geist-mono-latin-400.woff2") format("woff2");
+  font-weight: 400; font-display: swap;
+}
