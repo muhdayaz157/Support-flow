@@ -1,16 +1,14 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}Dashboard · SupportFlow{% endblock %}</title>
-<meta name="description" content="SupportFlow dashboard: triage tickets, track priorities, and manage your support queue.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Geist:wght@400;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+{% extends "base.html" %}
+{% block title %}Dashboard · SupportFlow{% endblock %}
+{% block description %}SupportFlow dashboard: triage tickets, track priorities, and manage your support queue.{% endblock %}
+{% block extra_head %}
 <style>
+  /* Hallmark · shape: Dashboard · genre: modern-minimal · theme: custom · job: try · idea: "Open a ticket from a dense, sortable table; stats and filters exist only to accelerate that click." · vibe: "Fast triage, zero friction, clear priorities."
+   * paper: oklch(0.135 0.012 235) · accent: oklch(0.53 0.24 273) · display: "Geist" · body: "DM Sans" · hero: "Stats row + ticket table: the table is the hero" · nav: edge-aligned, wordmark + actions · footer: mast, wordmark over links · imagery: none (product shown live in table) · signature: the ticket row that opens in one click
+   * axes: dark/grotesk-sans/indigo · posture: utilitarian · contrast: pass · fold: pass · v2.0.0
+   * pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: V, token count high: consolidated to 32 tokens
+  */
+</style>
   /* Dashboard-specific styles using Hallmark tokens */
   .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); margin-bottom: var(--space-6); }
   @media (max-width: 1024px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
@@ -97,250 +95,138 @@
   /* Focus visible */
   :focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus); border-radius: 2px; }
 </style>
-</head>
-<body data-theme="dark">
-  <!-- Hallmark stamp for this page -->
-  <style data-hallmark-stamp>
-    /* Hallmark · shape: Dashboard · genre: modern-minimal · theme: custom · job: try · idea: "Open a ticket from a dense, sortable table; stats and filters exist only to accelerate that click." · vibe: "Fast triage, zero friction, clear priorities."
-     * paper: oklch(0.135 0.012 235) · accent: oklch(0.53 0.24 273) · display: "Geist" · body: "DM Sans" · hero: "Stats row + ticket table: the table is the hero" · nav: edge-aligned, wordmark + actions · footer: mast, wordmark over links · imagery: none (product shown live in table) · signature: the ticket row that opens in one click
-     * axes: dark/grotesk-sans/indigo · posture: utilitarian · contrast: pass · fold: pass · v2.0.0
-     * pre-emit critique: P_ H_ E_ S_ R_ V_ · weakest: V, token count high: consolidated to 32 tokens
-    */
-  </style>
+{% endblock %}
 
-  <aside id="sidebar" class="sidebar" aria-label="Main navigation">
-    <div class="sidebar-header">
-      <a href="{{ url_for('dashboard.home') }}" class="wordmark" aria-label="SupportFlow home">SupportFlow</a>
-    </div>
-    <nav class="sidebar-nav" aria-label="Main">
-      <a href="{{ url_for('dashboard.home') }}" class="nav-link {% if request.endpoint=='dashboard.home' %}active{% endif %}" data-page="dashboard">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><line x1="7" y1="7" x2="21" y2="7"/><line x1="7" y1="11" x2="21" y2="11"/></svg>
-        Dashboard
-      </a>
-      <a href="{{ url_for('tickets.create') }}" class="nav-link {% if request.endpoint=='tickets.create' %}active{% endif %}" data-page="tickets-create">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-        New Ticket
-      </a>
-      {% if current_user.is_agent() %}
-      <a href="{{ url_for('customers.list_customers') }}" class="nav-link {% if request.endpoint and request.endpoint.startswith('customers') %}active{% endif %}" data-page="customers">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Customers
-      </a>
-      <a href="{{ url_for('dashboard.analytics') }}" class="nav-link {% if request.endpoint=='dashboard.analytics' %}active{% endif %}" data-page="analytics">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
-        Analytics
-      </a>
-      {% endif %}
-      <a href="{{ url_for('auth.profile') }}" class="nav-link {% if request.endpoint=='auth.profile' %}active{% endif %}" data-page="profile">
-        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
-        Profile &amp; Settings
-      </a>
-    </nav>
-    <div class="sidebar-footer">
-      <div class="user-info">
-        <div class="user-name">{{ current_user.display_name }}</div>
-        <div class="user-role">{{ current_user.get_role_display() }} · {{ current_user.email }}</div>
-      </div>
-      <a href="{{ url_for('auth.logout') }}" class="btn-logout">Log out</a>
-    </div>
-  </aside>
-  <div id="sidebar-overlay" class="sidebar-overlay" aria-hidden="true"></div>
+{% block content %}
+<header class="page-header">
+  <h1 class="page-title">Dashboard</h1>
+  <p class="page-subtitle">{{ stats.total }} tickets total, {{ stats.high_priority }} high priority, {{ agents|length }} agents</p>
+</header>
 
-  <header class="topbar" role="banner">
-    <button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle navigation" aria-expanded="false">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-    </button>
-    <form class="search-form" action="{{ url_for('dashboard.home') }}" method="get" role="search">
-      <label for="search" class="sr-only">Search tickets</label>
-      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input type="search" id="search" name="search" placeholder="Search tickets…" class="search-input" autocomplete="off" value="{{ request.args.get('search','') }}">
-    </form>
-    <div class="topbar-actions">
-      <span class="user-name">{{ current_user.display_name }}</span>
-      <a href="{{ url_for('tickets.create') }}" class="btn-new">+ New Ticket</a>
-    </div>
-  </header>
+<section class="stats-row" aria-label="Ticket statistics">
+  <article class="stat-card animate-in delay-1">
+    <div class="stat-value">{{ stats.total }}</div>
+    <div class="stat-label">Total tickets</div>
+  </article>
+  <article class="stat-card animate-in delay-2">
+    <div class="stat-value stat-new">{{ stats.new_count + stats.open_count }}</div>
+    <div class="stat-label">New / Open</div>
+  </article>
+  <article class="stat-card animate-in delay-3">
+    <div class="stat-value stat-high">{{ stats.high_priority }}</div>
+    <div class="stat-label">High priority</div>
+  </article>
+  <article class="stat-card animate-in delay-4">
+    <div class="stat-value stat-resolved">{{ stats.resolved_count }}</div>
+    <div class="stat-label">Resolved today</div>
+  </article>
+</section>
 
-  <main class="main-content" role="main">
-    <header class="page-header">
-      <h1 class="page-title">Dashboard</h1>
-      <p class="page-subtitle">{{ stats.total }} tickets total, {{ stats.high_priority }} high priority, {{ agents|length }} agents</p>
-    </header>
-
-    <section class="stats-row" aria-label="Ticket statistics">
-      <article class="stat-card animate-in delay-1">
-        <div class="stat-value">{{ stats.total }}</div>
-        <div class="stat-label">Total tickets</div>
-      </article>
-      <article class="stat-card animate-in delay-2">
-        <div class="stat-value stat-new">{{ stats.new_count + stats.open_count }}</div>
-        <div class="stat-label">New / Open</div>
-      </article>
-      <article class="stat-card animate-in delay-3">
-        <div class="stat-value stat-high">{{ stats.high_priority }}</div>
-        <div class="stat-label">High priority</div>
-      </article>
-      <article class="stat-card animate-in delay-4">
-        <div class="stat-value stat-resolved">{{ stats.resolved_count }}</div>
-        <div class="stat-label">Resolved today</div>
-      </article>
-    </section>
-
-    <section class="filters-bar animate-in delay-5" aria-label="Ticket filters">
-      <form method="get" action="{{ url_for('dashboard.home') }}">
-        <div class="filter-group">
-          <label for="f-status" class="filter-label">Status</label>
-          <select id="f-status" name="status" class="filter-select">
-            <option value="">All statuses</option>
-            {% for s in statuses %}
-            <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s.replace('_',' ')|title }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="f-priority" class="filter-label">Priority</label>
-          <select id="f-priority" name="priority" class="filter-select">
-            <option value="">All priorities</option>
-            {% for p in priorities %}
-            <option value="{{ p }}" {% if selected_priority == p %}selected{% endif %}>{{ p|title }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="f-assignee" class="filter-label">Assignee</label>
-          <select id="f-assignee" name="assignee" class="filter-select">
-            <option value="">All agents</option>
-            {% for a in agents %}
-            <option value="{{ a.id }}" {% if selected_assignee == a.id|string %}selected{% endif %}>{{ a.display_name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="f-customer" class="filter-label">Customer</label>
-          <select id="f-customer" name="customer" class="filter-select">
-            <option value="">All customers</option>
-            {% for c in customers %}
-            <option value="{{ c.id }}" {% if selected_customer == c.id|string %}selected{% endif %}>{{ c.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <button type="submit" class="btn-new">+ New Ticket</button>
-        <a href="{{ url_for('dashboard.home') }}" class="btn-secondary">Reset filters</a>
-      </form>
-    </section>
-
-    <section class="table-wrap" aria-label="Tickets">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col" class="col-id">#</th>
-            <th scope="col">Subject</th>
-            <th scope="col">Customer</th>
-            <th scope="col">Priority</th>
-            <th scope="col">Status</th>
-            <th scope="col">Assignee</th>
-            <th scope="col" class="col-date">Created</th>
-            <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-        {% for t in tickets %}
-          <tr>
-            <td class="col-id">{{ t.id }}</td>
-            <td><a href="{{ url_for('tickets.detail', ticket_id=t.id) }}" class="ticket-subject">{{ t.subject }}</a></td>
-            <td>{{ t.customer.name if t.customer else 'none' }}</td>
-            <td><span class="badge badge-{{ t.priority }}">{{ t.priority|title }}</span></td>
-            <td><span class="badge badge-{{ t.status }}">{{ t.status.replace('_',' ')|title }}</span></td>
-            <td>{{ t.assignee.display_name if t.assignee else 'unassigned' }}</td>
-            <td class="col-date">{{ t.created_at.strftime('%b %d, %Y') }}</td>
-            <td class="col-actions"><a href="{{ url_for('tickets.detail', ticket_id=t.id) }}" class="btn-icon" aria-label="Open ticket #{{ t.id }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a></td>
-          </tr>
-        {% else %}
-          <tr>
-            <td colspan="8" class="empty-state">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6"/></svg>
-              <p>No tickets match your filters.</p>
-              <a href="{{ url_for('tickets.create') }}" class="btn-new">Create the first ticket</a>
-            </td>
-          </tr>
+<section class="filters-bar animate-in delay-5" aria-label="Ticket filters">
+  <form method="get" action="{{ url_for('dashboard.home') }}">
+    <div class="filter-group">
+      <label for="f-status" class="filter-label">Status</label>
+      <select id="f-status" name="status" class="filter-select">
+        <option value="">All statuses</option>
+        {% for s in statuses %}
+        <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s.replace('_',' ')|title }}</option>
         {% endfor %}
-        </tbody>
-      </table>
-    </section>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="f-priority" class="filter-label">Priority</label>
+      <select id="f-priority" name="priority" class="filter-select">
+        <option value="">All priorities</option>
+        {% for p in priorities %}
+        <option value="{{ p }}" {% if selected_priority == p %}selected{% endif %}>{{ p|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="f-assignee" class="filter-label">Assignee</label>
+      <select id="f-assignee" name="assignee" class="filter-select">
+        <option value="">All agents</option>
+        {% for a in agents %}
+        <option value="{{ a.id }}" {% if selected_assignee == a.id|string %}selected{% endif %}>{{ a.display_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="f-customer" class="filter-label">Customer</label>
+      <select id="f-customer" name="customer" class="filter-select">
+        <option value="">All customers</option>
+        {% for c in customers %}
+        <option value="{{ c.id }}" {% if selected_customer == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-new">+ New Ticket</button>
+    <a href="{{ url_for('dashboard.home') }}" class="btn-secondary">Reset filters</a>
+  </form>
+</section>
 
-    {% if pagination.pages > 1 %}
-    <nav class="pagination" aria-label="Pagination">
-      {% if pagination.has_prev %}
-        <a href="{{ url_for('dashboard.home', page=pagination.prev_num, status=selected_status, priority=selected_priority, assignee=selected_assignee, customer=selected_customer, search=search) }}" class="page-btn" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></a>
+<section class="table-wrap animate-in delay-6" aria-label="Tickets">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col" class="col-id">#</th>
+        <th scope="col">Subject</th>
+        <th scope="col">Customer</th>
+        <th scope="col">Priority</th>
+        <th scope="col">Status</th>
+        <th scope="col">Assignee</th>
+        <th scope="col" class="col-date">Created</th>
+        <th scope="col" class="col-actions"><span class="sr-only">Actions</span></th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for t in tickets %}
+      <tr>
+        <td class="col-id">{{ t.id }}</td>
+        <td><a href="{{ url_for('tickets.detail', ticket_id=t.id) }}" class="ticket-subject">{{ t.subject }}</a></td>
+        <td>{{ t.customer.name if t.customer else 'none' }}</td>
+        <td><span class="badge badge-{{ t.priority }}">{{ t.priority|title }}</span></td>
+        <td><span class="badge badge-{{ t.status }}">{{ t.status.replace('_',' ')|title }}</span></td>
+        <td>{{ t.assignee.display_name if t.assignee else 'unassigned' }}</td>
+        <td class="col-date">{{ t.created_at.strftime('%b %d, %Y') }}</td>
+        <td class="col-actions"><a href="{{ url_for('tickets.detail', ticket_id=t.id) }}" class="btn-icon" aria-label="Open ticket #{{ t.id }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></a></td>
+      </tr>
+    {% else %}
+      <tr>
+        <td colspan="8" class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 13h6"/></svg>
+          <p>No tickets match your filters.</p>
+          <a href="{{ url_for('tickets.create') }}" class="btn-new">Create the first ticket</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if pagination.pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% if pagination.has_prev %}
+    <a href="{{ url_for('dashboard.home', page=pagination.prev_num, status=selected_status, priority=selected_priority, assignee=selected_assignee, customer=selected_customer, search=search) }}" class="page-btn" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></a>
+  {% else %}
+    <button class="page-btn disabled" aria-label="Previous page" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+  {% endif %}
+  {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if page_num %}
+      {% if page_num == pagination.page %}
+        <span class="page-btn active" aria-label="Page {{ page_num }}" aria-current="page">{{ page_num }}</span>
       {% else %}
-        <button class="page-btn disabled" aria-label="Previous page" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <a href="{{ url_for('dashboard.home', page=page_num, status=selected_status, priority=selected_priority, assignee=selected_assignee, customer=selected_customer, search=search) }}" class="page-btn" aria-label="Page {{ page_num }}">{{ page_num }}</a>
       {% endif %}
-      {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
-        {% if page_num %}
-          {% if page_num == pagination.page %}
-            <span class="page-btn active" aria-label="Page {{ page_num }}" aria-current="page">{{ page_num }}</span>
-          {% else %}
-            <a href="{{ url_for('dashboard.home', page=page_num, status=selected_status, priority=selected_priority, assignee=selected_assignee, customer=selected_customer, search=search) }}" class="page-btn" aria-label="Page {{ page_num }}">{{ page_num }}</a>
-          {% endif %}
-        {% else %}
-          <span class="page-btn disabled" aria-hidden="true">…</span>
-        {% endif %}
-      {% endfor %}
-      {% if pagination.has_next %}
-        <a href="{{ url_for('dashboard.home', page=pagination.next_num, status=selected_status, priority=selected_priority, assignee=selected_assignee, customer=selected_customer, search=search) }}" class="page-btn" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
-      {% else %}
-        <button class="page-btn disabled" aria-label="Next page" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
-      {% endif %}
-    </nav>
+    {% else %}
+      <span class="page-btn disabled" aria-hidden="true">…</span>
     {% endif %}
-  </main>
-
-  <footer class="site-footer" role="contentinfo">
-    <div class="footer-main">
-      <div class="footer-brand">
-        <div class="footer-wordmark">SupportFlow</div>
-        <p class="footer-tagline">Customer support management for fast teams.</p>
-  <style>
-    html, body { overflow-x: clip; }
-  </style>
-      </div>
-      <nav class="footer-nav" aria-label="Footer">
-        <div class="footer-column">
-          <h2>Product</h2>
-          <ul><li><a href="{{ url_for('dashboard.home') }}">Dashboard</a></li><li><a href="{{ url_for('tickets.create') }}">Create ticket</a></li><li><a href="{{ url_for('customers.list_customers') }}">Customers</a></li><li><a href="{{ url_for('dashboard.analytics') }}">Analytics</a></li></ul>
-        </div>
-        <div class="footer-column">
-          <h2>Company</h2>
-          <ul><li><a href="#">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul>
-        </div>
-        <div class="footer-column">
-          <h2>Legal</h2>
-          <ul><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li><li><a href="#">Security</a></li></ul>
-        </div>
-      </nav>
-    </div>
-    <div class="footer-bottom">
-      <p>&copy; {{ year }} SupportFlow</p>
-    </div>
-  </footer>
-
-  <script>
-    // Sidebar toggle
-    (function() {
-      var sidebar = document.getElementById('sidebar');
-      var overlay = document.getElementById('sidebar-overlay');
-      var btn = document.getElementById('sidebar-toggle');
-      function close() { if(sidebar) sidebar.classList.add('-translate-x-full'); if(overlay) overlay.classList.add('hidden'); }
-      function toggle() { if(!sidebar) return; var open = !sidebar.classList.contains('-translate-x-full'); if(open){ close(); } else { sidebar.classList.remove('-translate-x-full'); if(overlay) overlay.classList.remove('hidden'); } }
-      if(btn) btn.addEventListener('click', toggle);
-      if(overlay) overlay.addEventListener('click', close);
-    })();
-
-    // Stagger animation delays
-    document.querySelectorAll('.animate-in').forEach(function(el, i) {
-      el.style.animationDelay = (i * 40) + 'ms';
-    });
-  </script>
-  {% block scripts %}{% endblock %}
-</body>
-</html>
+  {% endfor %}
+  {% if pagination.has_next %}
+    <a href="{{ url_for('dashboard.home', page=pagination.next_num, status=selected_status, priority=selected_priority, assignee=selected_assignee, customer=selected_customer, search=search) }}" class="page-btn" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
+  {% else %}
+    <button class="page-btn disabled" aria-label="Next page" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}
